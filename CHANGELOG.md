@@ -1,4 +1,13 @@
 
+## [5.3.2](https://github.com/CloudTooling/moodle/compare/v5.3.1...v5.3.2) (2026-12-04)
+
+### Dependency Updates
+
+* **deps:** Update dependency moodle/moodle to v5.3.2 ([13abeef](https://github.com/CloudTooling/moodle/commit/13abeef5d4ed9afd467bd2785d9bc74d07c1216e))
+
+
+
+
 ## [5.3.1](https://github.com/CloudTooling/moodle/compare/v5.3.0.3...v5.3.1) (2026-11-12)
 
 ### Dependency Updates
