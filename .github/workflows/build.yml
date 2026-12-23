@@ -184,6 +184,58 @@ jobs:
           platforms: linux/amd64,linux/arm64
         if: github.ref_type != 'tag'
 
+  Security-Scan:
+    name: Trivy vulnerability scan
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+    env:
+      DOCKER_IMAGE_NAME: cloudtooling/moodle
+      VERSION_FILE: config.json
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Write version vars
+        id: version-vars
+        run: |
+          APP_VERSION=$(cat $VERSION_FILE | grep version| head -1 | awk -F: '{ print $2 }' | sed 's/[",]//g' | sed 's/ //g')
+          echo "APP_VERSION=$APP_VERSION" >> $GITHUB_ENV
+
+      - name: Disable containerd image store
+        run: |
+          echo '{"features":{"containerd-snapshotter":false}}' | sudo tee /etc/docker/daemon.json
+          sudo systemctl restart docker
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build image for scanning
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          load: true
+          platforms: linux/amd64
+          tags: ${{ env.DOCKER_IMAGE_NAME }}:scan-${{ github.run_id }}
+          build-args: |
+            APP_VERSION=${{ env.APP_VERSION }}
+
+      - name: Run Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.DOCKER_IMAGE_NAME }}:scan-${{ github.run_id }}
+          format: sarif
+          output: trivy-results.sarif
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+
+      - name: Upload Trivy results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: trivy-results.sarif
+
   Build-results:
     name: Build results
     if: ${{ always() }}
@@ -195,6 +247,7 @@ jobs:
       - Chart-Images
       - Release-Pinning
       - Container
+      - Security-Scan
     steps:
       - run: exit 1
         # see https://stackoverflow.com/a/67532120/4907315
