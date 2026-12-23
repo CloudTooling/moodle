@@ -6,7 +6,7 @@ FROM docker.io/bitnami/minideb:bookworm
 # renovate: datasource=github-tags depName=moodle/moodle
 ARG MOODLE_VERSION="5.3.2"
 # renovate: datasource=github-tags depName=php/php-src extractVersion=^php-(?<version>.+)$
-ARG PHP_VERSION="8.4.27"
+ARG PHP_VERSION="8.6.1"
 ARG DOWNLOADS_URL="downloads.bitnami.com/files/stacksmith"
 ARG EXTRA_LOCALES
 ARG TARGETARCH
